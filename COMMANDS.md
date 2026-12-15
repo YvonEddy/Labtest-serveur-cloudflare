@@ -42,7 +42,7 @@ sudo fail2ban-client status sshd
 swapon --show
 free -h
 ```
-Le serveur a été configuré avec un fichier swap de 2 Go. Vérifier son état avant toute modification.
+Le serveur OCI a été configuré avec un fichier swap de 2 Go. Vérifier son état avant toute modification.
 
 ## Docker
 ```bash
@@ -76,7 +76,38 @@ dig @SERVEUR_DNS NOM_DU_HOTE
 sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl status caddy
 sudo systemctl reload caddy
+curl -I https://www.yto.mg
 ```
+Le code HTTP `200` confirme que le serveur HTTP répond à la requête ; dans le laboratoire, cela ne prouve pas l'accessibilité depuis Internet.
+
+## Application web Next.js (laboratoire Linux Mint)
+Le frontend est lancé par le service systemd `yto-web`, dans le package pnpm `@yto/web`, sur le port 3000.
+
+```bash
+sudo systemctl status yto-web --no-pager
+sudo systemctl restart yto-web
+sudo journalctl -u yto-web -n 100 --no-pager
+ss -ltnp | grep :3000
+```
+
+Pour un lancement manuel de développement (uniquement si le service systemd est arrêté) :
+```bash
+cd ~/Projects/Your-Takalo-Online
+pnpm --filter @yto/web dev
+```
+Ne pas lancer une deuxième instance si le service utilise déjà le port 3000. L'erreur `EADDRINUSE` signifie que le port est déjà occupé.
+
+## Synchronisation du dépôt de l'application
+Exemple de procédure prudente lorsque des fichiers locaux doivent être conservés avant un pull :
+```bash
+git status
+git stash push -u -m "Sauvegarde avant mise a jour GitHub"
+git pull origin main
+git stash list
+git stash pop
+git status
+```
+Après restauration, examiner les fichiers modifiés et non suivis. Ne pas committer automatiquement les fichiers générés par les outils de développement.
 
 ## Journaux
 ```bash
