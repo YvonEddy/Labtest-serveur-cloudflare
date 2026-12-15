@@ -16,6 +16,19 @@ Si un nom privé ne se résout pas :
 ## HTTPS interne
 Un certificat émis par une autorité locale n'est pas automatiquement approuvé par tous les navigateurs et appareils. Installer le certificat racine public sur chaque appareil de test ; ne jamais copier la clé privée de l'autorité.
 
+## Port 3000 déjà utilisé (EADDRINUSE)
+Le frontend Next.js est lancé par le service systemd `yto-web`. Si un lancement manuel de `pnpm --filter @yto/web dev` renvoie `EADDRINUSE`, le port 3000 est déjà utilisé, généralement par le service existant.
+
+Vérifier d'abord :
+```bash
+sudo systemctl status yto-web --no-pager
+ss -ltnp | grep :3000
+```
+Si le service est actif et que le site répond, ne pas lancer une deuxième instance. Consulter les journaux avec :
+```bash
+sudo journalctl -u yto-web -n 100 --no-pager
+```
+
 ## Site inaccessible
 ```bash
 sudo systemctl status caddy
